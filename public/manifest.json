@@ -1,0 +1,18 @@
+{
+  "name": "CivNote — Civic Participation Journal",
+  "short_name": "CivNote",
+  "description": "A civic participation journal and government services companion for web and Android.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5f1",
+  "theme_color": "#153243",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

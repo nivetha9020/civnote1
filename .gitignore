@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Capacitor / Android local & build files
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/captures/
+android/.idea/
+*.iml
+*.keystore
+*.jks
+
+# Environment & OS files
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# SECURITY: Exclude template & flagged keylogger files/logs
+Common-Template/
+**/klog_main.cpp
+**/klog_main.exe
+**/keylogger/

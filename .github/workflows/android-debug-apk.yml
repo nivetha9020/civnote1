@@ -1,0 +1,75 @@
+name: Build Android Debug APK (CivNote)
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+jobs:
+  build-android-debug:
+    name: Build Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Detect project versions
+        id: versions
+        shell: bash
+        run: |
+          CAP_VER=$(node -p "require('./package.json').dependencies['@capacitor/android'] || 'unknown'")
+          VITE_VER=$(node -p "require('./package.json').devDependencies['vite'] || 'unknown'")
+          COMPILE_SDK=$(grep -oP 'compileSdkVersion\s*=\s*\K[0-9]+' android/variables.gradle || echo "37")
+          GRADLE_VER=$(grep -oP 'gradle-\K[0-9.]+(?=-all|-bin)' android/gradle/wrapper/gradle-wrapper.properties || echo "unknown")
+          echo "compile_sdk=${COMPILE_SDK}" >> "$GITHUB_OUTPUT"
+          echo "Detected Capacitor Android: ${CAP_VER}"
+          echo "Detected Vite: ${VITE_VER}"
+          echo "Detected Gradle Wrapper: ${GRADLE_VER}"
+          echo "Detected compileSdkVersion: ${COMPILE_SDK}"
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Setup Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install required Android SDK Platform
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-${{ steps.versions.outputs.compile_sdk }}" "platform-tools"
+
+      - name: Install npm dependencies
+        run: npm ci
+
+      - name: Build production web bundle (Vite)
+        run: npm run build
+
+      - name: Sync web bundle with Capacitor Android
+        run: npx cap sync android
+
+      - name: Build Android Debug APK (Gradle)
+        shell: bash
+        run: |
+          chmod +x android/gradlew
+          cd android
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Debug APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: civnote-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
